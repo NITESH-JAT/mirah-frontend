@@ -471,6 +471,7 @@ export default function ProjectDetails() {
   const [details, setDetails] = useState(null);
   const [invoiceLoading, setInvoiceLoading] = useState(false);
   const [documents, setDocuments] = useState([]);
+  const [documentsEnabled, setDocumentsEnabled] = useState(false);
   const [completeLoading, setCompleteLoading] = useState(false);
   const [completeConfirmOpen, setCompleteConfirmOpen] = useState(false);
   const [priceBreakdownOpen, setPriceBreakdownOpen] = useState(false);
@@ -890,9 +891,11 @@ export default function ProjectDetails() {
       setDetails(res || null);
       setLoadFailed(!res);
       projectService
-        .listDocuments(projectId, { signal: ctrl.signal })
-        .then((docs) => {
-          if (abortRef.current === ctrl) setDocuments(Array.isArray(docs) ? docs : []);
+        .listDocumentsState(projectId, { signal: ctrl.signal })
+        .then(({ documents: docs, documentsEnabled: on }) => {
+          if (abortRef.current !== ctrl) return;
+          setDocuments(Array.isArray(docs) ? docs : []);
+          setDocumentsEnabled(Boolean(on));
         })
         .catch(() => {});
     } catch (e) {
@@ -1306,7 +1309,7 @@ export default function ProjectDetails() {
                       />
                     ) : null}
                   </div>
-                    {documents.length ? null : (
+                    {documents.length || documentsEnabled ? null : (
                     <button
                       type="button"
                       onClick={downloadInvoice}

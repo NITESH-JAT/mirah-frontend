@@ -28,13 +28,14 @@ export default function ProjectDocumentsList({ projectId, documents, addToast })
   const [busyId, setBusyId] = useState(null);
   if (!documents?.length) return null;
 
-  const download = async (doc) => {
+  const run = async (doc, kind) => {
     if (busyId) return;
-    setBusyId(doc.id);
+    setBusyId(`${kind}:${doc.id}`);
     try {
-      await projectService.downloadDocument(projectId, doc);
+      if (kind === 'view') await projectService.viewDocument(projectId, doc);
+      else await projectService.downloadDocument(projectId, doc);
     } catch (e) {
-      addToast?.(e?.message || 'Could not download the document', 'error');
+      addToast?.(e?.message || 'Could not open the document', 'error');
     } finally {
       setBusyId(null);
     }
@@ -91,14 +92,24 @@ export default function ProjectDocumentsList({ projectId, documents, addToast })
                   </p>
                 ) : null}
               </div>
-              <button
-                type="button"
-                onClick={() => download(doc)}
-                disabled={busyId === doc.id}
-                className="shrink-0 rounded-xl border border-pale px-3 py-1.5 text-[11px] font-bold text-mid hover:bg-cream disabled:opacity-50"
-              >
-                {busyId === doc.id ? 'Preparing…' : 'Download'}
-              </button>
+              <div className="flex shrink-0 gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => run(doc, 'view')}
+                  disabled={Boolean(busyId)}
+                  className="rounded-xl border border-walnut/40 px-3 py-1.5 text-[11px] font-bold text-walnut hover:bg-cream disabled:opacity-50"
+                >
+                  {busyId === `view:${doc.id}` ? 'Opening…' : 'View'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => run(doc, 'download')}
+                  disabled={Boolean(busyId)}
+                  className="rounded-xl border border-pale px-3 py-1.5 text-[11px] font-bold text-mid hover:bg-cream disabled:opacity-50"
+                >
+                  {busyId === `download:${doc.id}` ? 'Preparing…' : 'Download'}
+                </button>
+              </div>
             </li>
           );
         })}

@@ -88,6 +88,15 @@ export function seedProjects(spec) {
   return JSON.parse(out.trim().split('\n').filter((l) => l.startsWith('{')).pop());
 }
 
+/** Moves an E2E project to a status (see mira-backend/e2e/web/setProjectStatus.ts). */
+export function setProjectStatus(projectId, status) {
+  execFileSync('node', ['-r', 'ts-node/register', 'e2e/web/setProjectStatus.ts', JSON.stringify({ projectId, status })], {
+    cwd: backendDir(),
+    env: backendEnv(state().runId),
+    encoding: 'utf8',
+  });
+}
+
 /** Creates a fresh, verified user straight in the DB (no OTP) for tests that need their own account. */
 export function createUser(kind) {
   const out = execFileSync(

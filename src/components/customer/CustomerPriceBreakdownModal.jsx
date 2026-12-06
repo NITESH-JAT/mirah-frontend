@@ -41,9 +41,9 @@ function ModalRow({ label, value, muted, currency = 'INR' }) {
 
 /**
  * Consumer price DNA:
- * - Jeweller quote portion (J − C) + Marketplace & QC (C)
- * - Single GST line = 3% of (quote + markup) for India; ₹0 international
- * - No GST on commission
+ * - One price for the piece: the agreed quote (Arviah's marketplace & QC fee is inside it, never shown separately)
+ * - Single GST line = 3% of that price for India; ₹0 international
+ * - No separate GST on Arviah's fee
  * - Domestic delivery lines for India; import/intl for international
  */
 export function CustomerPriceBreakdownModal({
@@ -62,7 +62,6 @@ export function CustomerPriceBreakdownModal({
   if (!open || typeof document === 'undefined') return null;
 
   const J = pickNum(tariff, ['jewellerBidJ', 'jeweller_bid_j']);
-  const C = pickNum(tariff, ['commissionC', 'commission_c']);
   const Gj = pickNum(tariff, ['jewelleryGstGj', 'jewellery_gst_gj']);
   const D = pickNum(tariff, ['deliveryFeeD', 'delivery_fee_d']);
   const deliveryGst = pickNum(tariff, ['logisticsGstOnDelivery', 'logistics_gst_on_delivery']);
@@ -86,11 +85,8 @@ export function CustomerPriceBreakdownModal({
 
   const quoteBasis =
     agreedQuoteAmount != null && Number.isFinite(Number(agreedQuoteAmount)) ? Number(agreedQuoteAmount) : J;
-  const commission = C != null && Number.isFinite(Number(C)) ? Number(C) : null;
-  const jewellerPortion =
-    quoteBasis != null && commission != null
-      ? roundMoney(Math.max(0, Number(quoteBasis) - commission))
-      : quoteBasis;
+  // Customers see one price for the piece: the agreed quote, which already includes Arviah's fee.
+  const piecePrice = quoteBasis != null ? roundMoney(Number(quoteBasis)) : null;
 
   const fullUpfront =
     bundled != null && adv != null && (fin == null || fin <= 0) && Math.abs(Number(adv) - Number(bundled)) < 1.05;
@@ -127,8 +123,7 @@ export function CustomerPriceBreakdownModal({
     (deliveryCountry && deliveryCountry !== 'IN') || (!deliveryCountry && hasCrossBorderCharges);
 
   const hasAny = [
-    jewellerPortion,
-    commission,
+    piecePrice,
     Gj,
     D,
     deliveryGst,
@@ -198,7 +193,7 @@ export function CustomerPriceBreakdownModal({
                       Order budget:&nbsp;<span className="font-extrabold text-ink">{listingOrderBudgetLabel}</span>
                     </p>
                   ) : null}
-                  {jewellerPortion != null ? (
+                  {piecePrice != null ? (
                     <p className="mt-2 text-[12px] text-mid leading-relaxed">
                       Totals below are for the full project (entire order) using this manufacturer&apos;s quote and Arviah&apos;s
                       tariff for your delivery country.
@@ -237,8 +232,7 @@ export function CustomerPriceBreakdownModal({
 
               <p className="text-[11px] font-extrabold text-muted uppercase tracking-wide mb-1">Complete price DNA</p>
               <div className="rounded-xl border border-pale divide-y divide-pale px-3">
-                <ModalRow label="Manufacturer quote for this project" value={jewellerPortion} currency={currency} />
-                <ModalRow label="Arviah Marketplace & QC Services" value={commission} currency={currency} />
+                <ModalRow label="Price for this project" value={piecePrice} currency={currency} />
                 {promoDiscount != null && promoDiscount > 0 ? (
                   <div className="flex items-start justify-between gap-3 py-2.5 text-green-700">
                     <span className="text-[12px] font-semibold pr-2">
@@ -250,7 +244,7 @@ export function CustomerPriceBreakdownModal({
                   </div>
                 ) : null}
                 {Gj != null && Gj > 0 ? (
-                  <ModalRow label="GST (3% of quote + markup)" value={Gj} muted currency={currency} />
+                  <ModalRow label="GST (3%)" value={Gj} muted currency={currency} />
                 ) : isInternationalCustomer || jewelleryGstWaived ? (
                   <p className="px-0 py-2 text-[11px] text-muted leading-relaxed">
                     No GST is charged on international orders. Applicable taxes to the manufacturer are handled by Arviah.

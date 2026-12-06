@@ -489,6 +489,39 @@ export const projectService = {
     return Array.isArray(data.documents) ? data.documents : [];
   },
 
+  /** Customer: documents plus whether GST documents are on (then the old basic invoice isn't offered). */
+  listDocumentsState: async (projectId, { signal } = {}) => {
+    if (!projectId) return { documents: [], documentsEnabled: false };
+    const res = await api.get(`/api/user/projects/${projectId}/documents`, { signal });
+    const data = unwrap(res) || {};
+    return { documents: Array.isArray(data.documents) ? data.documents : [], documentsEnabled: Boolean(data.documentsEnabled) };
+  },
+
+  /** Customer: one document's PDF as a Blob (for viewing on the page). */
+  getDocumentBlob: async (projectId, doc) => {
+    const res = await api.get(`/api/user/projects/${projectId}/documents/${doc.id}/pdf`, { responseType: 'blob' });
+    const blob = res?.data instanceof Blob ? res.data : new Blob([res?.data], { type: 'application/pdf' });
+    return blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+  },
+
+  /**
+   * Customer: open a document's PDF in a new tab. The tab is opened before the download so browsers don't block it.
+   */
+  viewDocument: async (projectId, doc) => {
+    if (!projectId || !doc?.id) return;
+    const tab = window.open('', '_blank');
+    try {
+      const blob = await projectService.getDocumentBlob(projectId, doc);
+      const url = window.URL.createObjectURL(blob);
+      if (tab) tab.location.href = url;
+      else window.location.href = url;
+      setTimeout(() => window.URL.revokeObjectURL(url), 60_000);
+    } catch (e) {
+      tab?.close();
+      throw e;
+    }
+  },
+
   /** Customer: download one document (proforma / receipt / invoice) as PDF. */
   downloadDocument: async (projectId, doc) => {
     if (!projectId || !doc?.id) return;

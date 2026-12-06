@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import ProformaPreview from '../../components/projects/ProformaPreview';
 import { useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom';
 import { projectService } from '../../services/projectService';
 import { formatCurrency } from '../../utils/formatMoney';
@@ -394,6 +395,13 @@ export default function ProjectCheckout() {
 
       <div className="mt-6 grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_300px] gap-5 items-start">
         <div className="space-y-4 order-2 lg:order-1">
+          {checkout.proforma ? (
+            <ProformaPreview projectId={projectId} proforma={checkout.proforma} addToast={addToast} />
+          ) : checkout.documentsEnabled ? (
+            <div className="rounded-2xl border border-pale bg-white p-4 text-[12px] text-muted" data-testid="proforma-pending">
+              Your proforma invoice is being prepared. Refresh this page in a moment to see it before you pay.
+            </div>
+          ) : null}
           {!method ? (
             <div className="grid grid-cols-1 gap-3">
               <button
@@ -662,7 +670,7 @@ export default function ProjectCheckout() {
               <p className="mt-1 text-[11px] font-semibold text-green-700">Includes promo {promo.code}: −{promoDiscountLabel}</p>
             ) : null}
           </div>
-          {checkout.proforma ? (
+          {checkout.proforma && !checkout.documentsEnabled ? (
             <div className="rounded-xl border border-pale bg-cream/60 px-3 py-2">
               <p className="text-[11px] font-bold uppercase tracking-wide text-muted">Proforma invoice</p>
               <p className="mt-0.5 text-[13px] font-extrabold text-ink" data-testid="proforma-number">
@@ -680,14 +688,16 @@ export default function ProjectCheckout() {
               ) : null}
             </div>
           ) : null}
-          <button
-            type="button"
-            onClick={handleInvoice}
-            disabled={invoiceLoading}
-            className="w-full px-4 py-2.5 rounded-xl border border-pale text-[12px] font-bold text-mid hover:bg-cream disabled:opacity-50"
-          >
-            {invoiceLoading ? 'Preparing…' : checkout.proforma ? 'Download proforma' : 'Download Invoice'}
-          </button>
+          {!checkout.documentsEnabled ? (
+            <button
+              type="button"
+              onClick={handleInvoice}
+              disabled={invoiceLoading}
+              className="w-full px-4 py-2.5 rounded-xl border border-pale text-[12px] font-bold text-mid hover:bg-cream disabled:opacity-50"
+            >
+              {invoiceLoading ? 'Preparing…' : checkout.proforma ? 'Download proforma' : 'Download Invoice'}
+            </button>
+          ) : null}
           <BuyerDetailsForm
             projectId={projectId}
             details={checkout.buyerDetails}
