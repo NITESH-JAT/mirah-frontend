@@ -1,0 +1,4 @@
+# "vendor" here means manufacturer screens (our code), not third-party code: index it.
+!vendor/
+!src/pages/vendor/
+!src/components/vendor/

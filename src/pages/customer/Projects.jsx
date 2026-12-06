@@ -4,6 +4,7 @@ import { projectService } from '../../services/projectService';
 import { vendorService } from '../../services/vendorService';
 import { productService } from '../../services/productService';
 import SafeImage from '../../components/SafeImage';
+import { PinterestMark } from '../../components/inspire/SwipeDeck';
 import { FinishPreviewPanel, SpecChoiceCard, SparkleTier } from '../../components/project/SpecChoiceCards';
 import FeasibilityCalculatingPanel from '../../components/project/FeasibilityCalculatingPanel';
 import SizeSystemPicker from '../../components/project/SizeSystemPicker';
@@ -698,6 +699,22 @@ function canCancelProject(p) {
   return true;
 }
 
+/** Reference photo taken from a Pinterest pin: always shown with its link back to the pin (Pinterest's rule). */
+function PinterestSourceNote({ meta, reopened }) {
+  return (
+    <div className="mt-2 rounded-xl border border-pale bg-blush/60 px-3 py-2 text-[11.5px] leading-snug text-walnut" data-testid="pinterest-source-note">
+      {reopened ? <p className="mb-1 font-bold">↺ You already started a project from this pin, so we reopened that draft.</p> : null}
+      <p className="flex flex-wrap items-center gap-1.5">
+        <PinterestMark />
+        <span>Started from Pinterest. We added the photo and a title; fill in the rest as usual.</span>
+        <a href={meta.pinterestSourceLink} target="_blank" rel="noopener noreferrer" className="font-bold text-ink underline underline-offset-2">
+          View original pin ↗
+        </a>
+      </p>
+    </div>
+  );
+}
+
 export default function Projects() {
   const { addToast } = useOutletContext();
   const navigate = useNavigate();
@@ -780,6 +797,37 @@ export default function Projects() {
     if (urlTab !== 'list' && urlTab !== 'create' && urlTab !== 'assignments') return;
     setActiveTab(urlTab);
   }, [urlTab]);
+
+  // Inspire (Pinterest) swipe-up lands on ?tab=create&draft=<id>[&reopened=1]: open that draft like any other.
+  const [pinterestReopened, setPinterestReopened] = useState(false);
+  const openedDraftRef = useRef(null);
+  const draftParam = useMemo(() => {
+    try {
+      return new URLSearchParams(location.search || '').get('draft');
+    } catch {
+      return null;
+    }
+  }, [location.search]);
+  useEffect(() => {
+    if (!draftParam) {
+      openedDraftRef.current = null;
+      return;
+    }
+    if (openedDraftRef.current === draftParam) return;
+    openedDraftRef.current = draftParam;
+    const reopened = new URLSearchParams(location.search || '').get('reopened') === '1';
+    projectService
+      .getDetails(draftParam)
+      .then((d) => {
+        const project = d?.project ?? d;
+        if (!project) throw new Error('Draft not found');
+        setPinterestReopened(reopened);
+        startEdit(project);
+      })
+      .catch((e) => addToast(e?.message || 'Could not open that draft', 'error'));
+    // startEdit is a plain function recreated each render; it only needs to run once per draft id.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftParam]);
 
   useEffect(() => {
     try {
@@ -911,6 +959,7 @@ export default function Projects() {
     maxAmount: '',
     timelineExpected: '',
     referenceImage: '',
+    referenceImageMeta: null,
     specs: {
       jewelleryType: '',
       sizeMode: 'standard', // 'standard' | 'custom'
@@ -1403,6 +1452,7 @@ export default function Projects() {
       maxAmount: '',
       timelineExpected: '',
       referenceImage: '',
+      referenceImageMeta: null,
       specs: {
         jewelleryType: '',
         sizeMode: 'standard',
@@ -1472,6 +1522,7 @@ export default function Projects() {
         );
       })(),
       referenceImage: String(p?.referenceImage ?? p?.reference_image ?? ''),
+      referenceImageMeta: p?.referenceImageMeta ?? p?.reference_image_meta ?? null,
       attachments: coerceUrlArray(p?.attachments),
       specs: {
         jewelleryType: pickMeta('jewelleryType', 'jewellery_type'),
@@ -1528,6 +1579,7 @@ export default function Projects() {
 
   const closeCreateModal = ({ refreshList = true } = {}) => {
     if (createFormBusy) return;
+    setPinterestReopened(false);
     const shouldRefresh = refreshList && Boolean(editingId);
     if (feasibilityAbortRef.current) {
       try {
@@ -1548,6 +1600,7 @@ export default function Projects() {
       maxAmount: '',
       timelineExpected: '',
       referenceImage: '',
+      referenceImageMeta: null,
       specs: {
         jewelleryType: '',
         sizeMode: 'standard',
@@ -1637,7 +1690,7 @@ export default function Projects() {
         addToast('Upload succeeded but no URL returned.', 'error');
         return;
       }
-      setCreateForm((prev) => ({ ...prev, referenceImage: String(url || '') }));
+      setCreateForm((prev) => ({ ...prev, referenceImage: String(url || ''), referenceImageMeta: null }));
       addToast('Reference image uploaded', 'success');
     } catch (e) {
       addToast(e?.message || 'Upload failed', 'error');
@@ -2033,6 +2086,7 @@ export default function Projects() {
         maxAmount: '',
         timelineExpected: '',
         referenceImage: '',
+        referenceImageMeta: null,
         specs: {
           jewelleryType: '',
           sizeMode: 'standard',
@@ -2987,6 +3041,9 @@ export default function Projects() {
                           <div>
                             <p className="text-[11px] font-medium text-ink uppercase tracking-wide">Reference Image *</p>
                             <p className="text-[12px] text-muted">Upload one image as the project reference.</p>
+                            {createForm.referenceImageMeta?.source === 'pinterest' && String(createForm.referenceImage || '').trim() ? (
+                              <PinterestSourceNote meta={createForm.referenceImageMeta} reopened={pinterestReopened} />
+                            ) : null}
                           </div>
 
                           <div className="mt-4">
@@ -3005,7 +3062,7 @@ export default function Projects() {
                                   type="button"
                                   onClick={(e) => {
                                     e.stopPropagation();
-                                    setCreateForm((p) => ({ ...p, referenceImage: '' }));
+                                    setCreateForm((p) => ({ ...p, referenceImage: '', referenceImageMeta: null }));
                                     if (referenceImageInputRef.current) referenceImageInputRef.current.value = '';
                                   }}
                                   disabled={referenceUploading}
@@ -3111,6 +3168,9 @@ export default function Projects() {
                                     ? 'Reference image added. Tap × on the preview to remove, then add a new one.'
                                     : 'Tap the area below to choose an image.'}
                                 </p>
+                                {createForm.referenceImageMeta?.source === 'pinterest' && String(createForm.referenceImage || '').trim() ? (
+                              <PinterestSourceNote meta={createForm.referenceImageMeta} reopened={pinterestReopened} />
+                            ) : null}
                               </div>
 
                               <button
@@ -3148,7 +3208,7 @@ export default function Projects() {
                                       type="button"
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        setCreateForm((p) => ({ ...p, referenceImage: '' }));
+                                        setCreateForm((p) => ({ ...p, referenceImage: '', referenceImageMeta: null }));
                                         if (referenceImageInputRef.current) referenceImageInputRef.current.value = '';
                                       }}
                                       disabled={referenceUploading}

@@ -6,6 +6,7 @@ import { useCustomerStorefront } from '../../context/CustomerStorefrontContext';
 import PresetAvatar from '../profile/PresetAvatar';
 import NavCountBadge from './NavCountBadge';
 import { useNavBadges } from '../../hooks/useNavBadges';
+import { useInspireStatus } from '../../hooks/useInspireStatus';
 
 function roleLabelForUser(u) {
   const t = String(u?.userType ?? '').trim().toLowerCase();
@@ -98,6 +99,7 @@ export default function Sidebar({ isOpen = false, onClose }) {
   const isVendorProjectsRoute = isVendor && location.pathname.startsWith('/vendor/projects');
   const { navVisible: storeNavVisible } = useCustomerStorefront();
   const navBadges = useNavBadges();
+  const { enabled: inspireEnabled } = useInspireStatus();
 
   const baseTitle = (() => {
     const p = location.pathname || '';
@@ -249,6 +251,17 @@ export default function Sidebar({ isOpen = false, onClose }) {
               badgeLabel="draft and active projects"
               icon={<ArviahNavIcon active={isProjectsRoute} />}
             />
+            {inspireEnabled ? (
+              <NavItem
+                active={location.pathname.startsWith('/customer/inspire')}
+                path="/customer/inspire"
+                label="Inspire"
+                subtitle="Swipe your Pinterest jewellery"
+                icon={
+                  <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="3" width="12" height="16" rx="2.5" transform="rotate(8 13 11)" /><rect x="4" y="5" width="12" height="16" rx="2.5" /><path d="M10 10.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L7.1 12.6l2-.3z" /></svg>
+                }
+              />
+            ) : null}
             {storeNavVisible ? (
               <NavItem
                 active={location.pathname === '/customer/shopping' || location.pathname.startsWith('/customer/shopping/')}

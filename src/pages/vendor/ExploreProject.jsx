@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PinSourceLine from '../../components/inspire/PinSourceLine';
 import { useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { projectService } from '../../services/projectService';
@@ -684,6 +685,7 @@ export default function VendorExploreProject() {
                   </div>
                 )}
               </div>
+              <PinSourceLine project={project} />
               <div className="p-4 border-t border-pale">
                 <div className="flex flex-row items-stretch gap-2">
                   {customerId ? (

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PinSourceLine from '../../components/inspire/PinSourceLine';
 import { createPortal } from 'react-dom';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
@@ -1323,6 +1324,7 @@ export default function VendorManageProject() {
                   </div>
                 )}
               </div>
+              <PinSourceLine project={project} />
               <div className="p-4 border-t border-pale">
                 <div className="flex flex-col gap-2">
                   {customerId ? (

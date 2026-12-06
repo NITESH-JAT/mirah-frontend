@@ -14,5 +14,7 @@ export function backendEnv(runId) {
     E2E_RUN_ID: runId,
     E2E_API_URL: `http://127.0.0.1:${process.env.E2E_PORT || 9101}`,
     TS_NODE_TRANSPILE_ONLY: 'true',
+    // Pinterest's (fake) login sends the browser back to this app's callback page.
+    E2E_PINTEREST_REDIRECT_URI: `http://localhost:${process.env.E2E_WEB_PORT || 5201}/customer/inspire/pinterest-callback`,
   };
 }

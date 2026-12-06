@@ -29,6 +29,8 @@ const Projects = lazy(() => import('../pages/customer/Projects'));
 const ProjectDetails = lazy(() => import('../pages/customer/ProjectDetails'));
 const ProjectCheckout = lazy(() => import('../pages/customer/ProjectCheckout'));
 const ProjectBids = lazy(() => import('../pages/customer/ProjectBids'));
+const Inspire = lazy(() => import('../pages/customer/Inspire'));
+const InspireCallback = lazy(() => import('../pages/customer/InspireCallback'));
 const VendorProfile = lazy(() => import('../pages/customer/VendorProfile'));
 const ProductDetails = lazy(() => import('../pages/customer/ProductDetails'));
 const SimilarProducts = lazy(() => import('../pages/customer/SimilarProducts'));
@@ -159,6 +161,8 @@ export const routes = [
         path: 'projects/:id/bids',
         element: <ProjectBids />,
       },
+      { path: 'inspire', element: <Inspire /> },
+      { path: 'inspire/pinterest-callback', element: <InspireCallback /> },
       {
         path: 'vendors/:vendorId',
         element: <VendorProfile />,

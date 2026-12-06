@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PinSourceLine from '../../components/inspire/PinSourceLine';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { projectService } from '../../services/projectService';
 import ImageWithFullscreenZoom from '../../components/ImageWithFullscreenZoom';
@@ -783,6 +784,7 @@ export default function ProjectBids() {
                 </div>
               )}
             </div>
+            <PinSourceLine project={project} />
             {canEndBid ? (
               <div className="p-4 border-t border-pale">
                 <button

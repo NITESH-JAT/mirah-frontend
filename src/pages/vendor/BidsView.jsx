@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PinSourceLine from '../../components/inspire/PinSourceLine';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
 import { useRegion } from '../../context/RegionProvider';
@@ -707,6 +708,7 @@ export default function VendorBidsView() {
                   </div>
                 )}
               </div>
+              <PinSourceLine project={project} />
               <div className="p-4 border-t border-pale">
                 <div className="flex flex-col gap-2">
                   <div className="flex flex-row items-stretch gap-2">

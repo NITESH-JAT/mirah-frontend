@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useCustomerStorefront } from '../../context/CustomerStorefrontContext';
 import NavCountBadge from './NavCountBadge';
 import { useNavBadges } from '../../hooks/useNavBadges';
+import { useInspireStatus } from '../../hooks/useInspireStatus';
 
 const BottomNavButton = ({ label, active, onClick, children, badgeCount = 0, badgeLabel = '' }) => (
   <button
@@ -69,6 +70,7 @@ export default function BottomNav() {
   const profilePath = isVendor ? '/vendor/profile' : '/customer/profile';
   const { navVisible: storeNavVisible } = useCustomerStorefront();
   const navBadges = useNavBadges();
+  const { enabled: inspireEnabled } = useInspireStatus();
 
   const items = [];
 
@@ -158,6 +160,17 @@ export default function BottomNav() {
         />
       ),
     });
+    if (inspireEnabled) {
+      items.push({
+        key: 'inspire',
+        label: 'Inspire',
+        path: '/customer/inspire',
+        active: path.startsWith('/customer/inspire'),
+        icon: (
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="7" y="3" width="12" height="16" rx="2.5" transform="rotate(8 13 11)" /><rect x="4" y="5" width="12" height="16" rx="2.5" /><path d="M10 10.5l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L7.1 12.6l2-.3z" /></svg>
+        ),
+      });
+    }
     if (storeNavVisible) {
       items.push({
         key: 'shop',

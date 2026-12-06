@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import PinSourceLine from '../../components/inspire/PinSourceLine';
 import { useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import { projectService } from '../../services/projectService';
@@ -1137,6 +1138,7 @@ export default function ProjectDetails() {
                 </div>
               )}
             </div>
+            <PinSourceLine project={project} />
           </div>
 
           {!project ? (
